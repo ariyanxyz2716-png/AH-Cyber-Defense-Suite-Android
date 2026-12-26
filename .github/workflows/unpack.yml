@@ -5,9 +5,6 @@ on:
 jobs:
   unpack:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      workflows: write
     steps:
       - uses: actions/checkout@v4
       - name: Extract archive into repo root
