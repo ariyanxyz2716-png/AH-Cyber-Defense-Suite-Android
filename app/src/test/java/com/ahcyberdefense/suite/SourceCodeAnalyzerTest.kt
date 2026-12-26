@@ -26,7 +26,7 @@ class SourceCodeAnalyzerTest {
     @Test
     fun cleanCode_reportsZeroFindings() {
         val sample = """
-            fun greet(name: String): String = "Hello, \$name"
+            fun greet(name: String): String = "Hello, " + name
         """.trimIndent()
 
         val report = analyzer.analyzeSource("Clean.kt", sample)
