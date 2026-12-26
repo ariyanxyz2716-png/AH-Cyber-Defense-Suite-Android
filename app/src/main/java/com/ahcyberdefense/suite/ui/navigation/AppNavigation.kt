@@ -1,5 +1,7 @@
 package com.ahcyberdefense.suite.ui.navigation
 
+import com.ahcyberdefense.suite.ui.i18n.tr
+import com.ahcyberdefense.suite.ui.i18n.LanguageButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -66,17 +68,18 @@ fun AHCyberDefenseNavHost(viewModel: SuiteViewModel, onLogout: () -> Unit) {
                     titleContentColor = CyberColors.TextPrimary
                 ),
                 actions = {
+                    LanguageButton()
                     IconButton(onClick = onLogout) {
-                        Icon(Icons.Default.Lock, contentDescription = "Logout", tint = CyberColors.SecurityGreen)
+                        Icon(Icons.Default.Lock, contentDescription = tr("Logout"), tint = CyberColors.SecurityGreen)
                     }
                     IconButton(onClick = { navController.navigate("ai") { launchSingleTop = true } }) {
-                        Icon(Icons.Default.Psychology, contentDescription = "AI Analyst", tint = CyberColors.CyberBlue)
+                        Icon(Icons.Default.Psychology, contentDescription = tr("AI Analyst"), tint = CyberColors.CyberBlue)
                     }
                     IconButton(onClick = { navController.navigate("settings") { launchSingleTop = true } }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = CyberColors.TextPrimary)
+                        Icon(Icons.Default.Settings, contentDescription = tr("Settings"), tint = CyberColors.TextPrimary)
                     }
                     IconButton(onClick = { navController.navigate("about") { launchSingleTop = true } }) {
-                        Icon(Icons.Default.Info, contentDescription = "About", tint = CyberColors.TextSecondary)
+                        Icon(Icons.Default.Info, contentDescription = tr("About"), tint = CyberColors.TextSecondary)
                     }
                 }
             )
@@ -92,8 +95,8 @@ fun AHCyberDefenseNavHost(viewModel: SuiteViewModel, onLogout: () -> Unit) {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(dest.icon, contentDescription = dest.label) },
-                        label = { Text(dest.label) }
+                        icon = { Icon(dest.icon, contentDescription = tr(dest.label)) },
+                        label = { Text(tr(dest.label)) }
                     )
                 }
             }
