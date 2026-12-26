@@ -1,5 +1,7 @@
 package com.ahcyberdefense.suite.ui.screens
 
+import com.ahcyberdefense.suite.ui.i18n.tr
+import com.ahcyberdefense.suite.ui.i18n.Lang
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,9 +69,9 @@ fun WebsiteSecurityScreen(viewModel: SuiteViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Website Security", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Website Security"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Authorized defensive checks: URL validation, HTTPS, TLS certificate metadata, and security headers.",
+                tr("Authorized defensive checks: URL validation, HTTPS, TLS certificate metadata, and security headers."),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -79,7 +81,7 @@ fun WebsiteSecurityScreen(viewModel: SuiteViewModel) {
                     OutlinedTextField(
                         value = uiState.websiteInput,
                         onValueChange = viewModel::updateWebsiteInput,
-                        label = { Text("Authorized URL") },
+                        label = { Text(tr("Authorized URL")) },
                         placeholder = { Text("https://example.com") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -92,7 +94,7 @@ fun WebsiteSecurityScreen(viewModel: SuiteViewModel) {
                         if (uiState.websiteScanning) {
                             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.padding(end = 8.dp))
                         }
-                        Text(if (uiState.websiteScanning) "Scanning..." else "Run Authorized Check")
+                        Text(if (uiState.websiteScanning) tr("Scanning...") else tr("Run Authorized Check"))
                     }
                 }
             }
@@ -135,9 +137,9 @@ fun ApkAnalyzerScreen(viewModel: SuiteViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("APK Analyzer", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("APK Analyzer"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Imports an APK privately, inspects manifest flags, permissions, and exported components, then deletes the temporary copy.",
+                tr("Imports an APK privately, inspects manifest flags, permissions, and exported components, then deletes the temporary copy."),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -149,7 +151,7 @@ fun ApkAnalyzerScreen(viewModel: SuiteViewModel) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.UploadFile, contentDescription = null)
-                    Text(if (uiState.apkScanning) "  Analyzing APK..." else "  Import APK from Storage")
+                    Text(if (uiState.apkScanning) tr("  Analyzing APK...") else tr("  Import APK from Storage"))
                 }
             }
         }
@@ -188,9 +190,9 @@ fun SourceCodeAnalyzerScreen(viewModel: SuiteViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Source Code Analyzer", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Source Code Analyzer"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Local pattern matching for hardcoded secrets, weak crypto, TLS bypasses, and SQL concatenation.",
+                tr("Local pattern matching for hardcoded secrets, weak crypto, TLS bypasses, and SQL concatenation."),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -202,19 +204,19 @@ fun SourceCodeAnalyzerScreen(viewModel: SuiteViewModel) {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.UploadFile, contentDescription = null)
-                        Text("  Import Source File")
+                        Text(tr("  Import Source File"))
                     }
                     OutlinedTextField(
                         value = fileName,
                         onValueChange = { fileName = it },
-                        label = { Text("Snippet File Name") },
+                        label = { Text(tr("Snippet File Name")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = snippet,
                         onValueChange = { snippet = it },
-                        label = { Text("Or paste code snippet") },
+                        label = { Text(tr("Or paste code snippet")) },
                         minLines = 4,
                         maxLines = 8,
                         modifier = Modifier.fillMaxWidth()
@@ -224,7 +226,7 @@ fun SourceCodeAnalyzerScreen(viewModel: SuiteViewModel) {
                         enabled = !uiState.sourceScanning,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (uiState.sourceScanning) "Scanning..." else "Analyze Code Locally")
+                        Text(if (uiState.sourceScanning) tr("Scanning...") else tr("Analyze Code Locally"))
                     }
                 }
             }
@@ -255,16 +257,16 @@ fun ScanHistoryScreen(viewModel: SuiteViewModel, onOpenAi: () -> Unit) {
     ) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Scan History (${history.size})", style = MaterialTheme.typography.headlineMedium)
+                Text("${tr("Scan History")} (${history.size})", style = MaterialTheme.typography.headlineMedium)
                 if (history.isNotEmpty()) {
-                    OutlinedButton(onClick = viewModel::clearHistory) { Text("Clear") }
+                    OutlinedButton(onClick = viewModel::clearHistory) { Text(tr("Clear")) }
                 }
             }
         }
         if (history.isEmpty()) {
             item {
                 CyberCard {
-                    Text("No scan reports stored yet.", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("No scan reports stored yet."), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         } else {
@@ -276,14 +278,14 @@ fun ScanHistoryScreen(viewModel: SuiteViewModel, onOpenAi: () -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 StatusPill(report.status)
                                 IconButton(onClick = { viewModel.deleteScan(report.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = CyberColors.SeverityCritical)
+                                    Icon(Icons.Default.Delete, contentDescription = tr("Delete"), tint = CyberColors.SeverityCritical)
                                 }
                             }
                         }
                         Text(report.target, style = MaterialTheme.typography.titleMedium)
                         Text(report.summary, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "${fmt.format(Date(report.timestampEpochMs))} • ${report.durationMs}ms • ${report.findings.size} finding(s)",
+                            "${fmt.format(Date(report.timestampEpochMs))} • ${report.durationMs}ms • ${report.findings.size} ${if (Lang.bangla) "টি সমস্যা" else "finding(s)"}",
                             style = MaterialTheme.typography.labelMedium,
                             color = CyberColors.TextSecondary
                         )
@@ -291,7 +293,7 @@ fun ScanHistoryScreen(viewModel: SuiteViewModel, onOpenAi: () -> Unit) {
                             viewModel.runAiSummary(report)
                             onOpenAi()
                         }) {
-                            Text("Summarize in AI Analyst")
+                            Text(tr("Summarize in AI Analyst"))
                         }
                     }
                 }
@@ -312,16 +314,16 @@ fun AiAnalystScreen(viewModel: SuiteViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("AI Security Analyst", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("AI Security Analyst"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "AI-ready architecture. Works offline without an API key using a deterministic local rule-based summarizer (no fake AI replies).",
+                tr("AI-ready architecture. Works offline without an API key using a deterministic local rule-based summarizer (no fake AI replies)."),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
         item {
             CyberCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Provider Mode: Local Rule-Based Summarizer", style = MaterialTheme.typography.titleMedium, color = CyberColors.SecurityGreen)
+                    Text(tr("Provider Mode: Local Rule-Based Summarizer"), style = MaterialTheme.typography.titleMedium, color = CyberColors.SecurityGreen)
                     Button(
                         onClick = {
                             val target = uiState.selectedAiReport ?: history.firstOrNull()
@@ -330,7 +332,7 @@ fun AiAnalystScreen(viewModel: SuiteViewModel) {
                         enabled = history.isNotEmpty() || uiState.selectedAiReport != null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Summarize Latest Report")
+                        Text(tr("Summarize Latest Report"))
                     }
                 }
             }
@@ -340,9 +342,9 @@ fun AiAnalystScreen(viewModel: SuiteViewModel) {
                 CyberCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(analysis.providerLabel, style = MaterialTheme.typography.labelMedium, color = CyberColors.CyberBlue)
-                        Text("Risk Overview", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Risk Overview"), style = MaterialTheme.typography.titleMedium)
                         Text(analysis.riskOverview, style = MaterialTheme.typography.bodyMedium)
-                        Text("Prioritized Actions", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Prioritized Actions"), style = MaterialTheme.typography.titleMedium)
                         analysis.prioritizedActions.forEach { action ->
                             Text("• $action", style = MaterialTheme.typography.bodyMedium)
                         }
@@ -367,12 +369,12 @@ fun SettingsScreen(viewModel: SuiteViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Settings & Integrations", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Settings & Integrations"), style = MaterialTheme.typography.headlineMedium)
         }
         item {
             CyberCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Execution Interval", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Execution Interval"), style = MaterialTheme.typography.titleMedium)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -393,21 +395,21 @@ fun SettingsScreen(viewModel: SuiteViewModel) {
                         OutlinedTextField(
                             value = customInput,
                             onValueChange = { customInput = it.filter(Char::isDigit) },
-                            label = { Text("Custom (seconds)") },
+                            label = { Text(tr("Custom (seconds)")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         Button(onClick = {
                             val sec = customInput.toIntOrNull() ?: return@Button
                             viewModel.updateInterval(sec, true)
-                        }) { Text("Apply") }
+                        }) { Text(tr("Apply")) }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Foreground Notification", style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("Foreground Notification"), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = settings.foregroundNotificationEnabled,
                             onCheckedChange = viewModel::updateForegroundNotification
@@ -419,29 +421,29 @@ fun SettingsScreen(viewModel: SuiteViewModel) {
         item {
             CyberCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("AI Analyst Endpoint (Optional)", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("AI Analyst Endpoint (Optional)"), style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(
                         value = aiEndpoint,
                         onValueChange = { aiEndpoint = it },
-                        label = { Text("Authorized HTTPS API Endpoint") },
+                        label = { Text(tr("Authorized HTTPS API Endpoint")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = aiModel,
                         onValueChange = { aiModel = it },
-                        label = { Text("Model Name") },
+                        label = { Text(tr("Model Name")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Button(onClick = { viewModel.updateAiConfig(aiEndpoint, aiModel) }) {
-                        Text("Save AI Config")
+                        Text(tr("Save AI Config"))
                     }
                 }
             }
         }
         item {
-            Text("External Security Tools (Authorized Host Required)", style = MaterialTheme.typography.titleMedium)
+            Text(tr("External Security Tools (Authorized Host Required)"), style = MaterialTheme.typography.titleMedium)
         }
         items(tools, key = { it.type.name }) { tool ->
             var endpoint by remember(tool.endpointUrl) { mutableStateOf(tool.endpointUrl) }
@@ -455,14 +457,14 @@ fun SettingsScreen(viewModel: SuiteViewModel) {
                     OutlinedTextField(
                         value = endpoint,
                         onValueChange = { endpoint = it },
-                        label = { Text("Remote Endpoint URL") },
+                        label = { Text(tr("Remote Endpoint URL")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(tool.statusMessage, style = MaterialTheme.typography.labelMedium, color = CyberColors.TextSecondary, modifier = Modifier.weight(1f))
                         OutlinedButton(onClick = { viewModel.saveExternalToolEndpoint(tool.type, endpoint) }) {
-                            Text("Save")
+                            Text(tr("Save"))
                         }
                     }
                 }
@@ -479,7 +481,7 @@ fun AboutScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("About", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("About"), style = MaterialTheme.typography.headlineMedium)
         }
         item {
             CyberCard {
@@ -494,10 +496,10 @@ fun AboutScreen() {
         item {
             CyberCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Security & Responsible Use", style = MaterialTheme.typography.titleMedium)
-                    Text("• Only scan targets and files you own or are explicitly authorized to assess.", style = MaterialTheme.typography.bodyMedium)
-                    Text("• No destructive testing, credential harvesting, or hidden monitoring.", style = MaterialTheme.typography.bodyMedium)
-                    Text("• Imported APKs are inspected inside private storage and deleted immediately afterward.", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Security & Responsible Use"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("• Only scan targets and files you own or are explicitly authorized to assess."), style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("• No destructive testing, credential harvesting, or hidden monitoring."), style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("• Imported APKs are inspected inside private storage and deleted immediately afterward."), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

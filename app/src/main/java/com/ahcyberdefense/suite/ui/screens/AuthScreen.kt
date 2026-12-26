@@ -1,5 +1,7 @@
 package com.ahcyberdefense.suite.ui.screens
 
+import com.ahcyberdefense.suite.ui.i18n.tr
+import com.ahcyberdefense.suite.ui.i18n.LanguageButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,31 +48,32 @@ fun AuthScreen(auth: AuthStore) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(Icons.Default.Shield, null, Modifier.size(72.dp), tint = CyberColors.SecurityGreen)
+        LanguageButton()
         Text("AH Cyber Defense", style = MaterialTheme.typography.headlineMedium, color = CyberColors.TextPrimary)
         CyberCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 TabRow(selectedTabIndex = if (createMode) 1 else 0, containerColor = CyberColors.SurfaceDark) {
-                    Tab(selected = !createMode, onClick = { createMode = false; error = null }, text = { Text("Login") })
-                    Tab(selected = createMode, onClick = { createMode = true; error = null }, text = { Text("Create Account") })
+                    Tab(selected = !createMode, onClick = { createMode = false; error = null }, text = { Text(tr("Login")) })
+                    Tab(selected = createMode, onClick = { createMode = true; error = null }, text = { Text(tr("Create Account")) })
                 }
                 OutlinedTextField(
                     value = username, onValueChange = { username = it },
-                    label = { Text("Admin username") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                    label = { Text(tr("Admin username")) }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = password, onValueChange = { password = it },
-                    label = { Text("Password") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(tr("Password")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     visualTransformation = transform, keyboardOptions = keyboard
                 )
                 if (createMode) {
                     OutlinedTextField(
                         value = confirm, onValueChange = { confirm = it },
-                        label = { Text("Confirm password") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(tr("Confirm password")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         visualTransformation = transform, keyboardOptions = keyboard
                     )
                 }
-                TextButton(onClick = { show = !show }) { Text(if (show) "Hide password" else "Show password") }
-                error?.let { Text(it, color = CyberColors.SeverityCritical) }
+                TextButton(onClick = { show = !show }) { Text(if (show) tr("Hide password") else tr("Show password")) }
+                error?.let { Text(tr(it), color = CyberColors.SeverityCritical) }
                 Button(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
@@ -82,9 +85,9 @@ fun AuthScreen(auth: AuthStore) {
                             busy = false
                         }
                     }
-                ) { Text(if (busy) "Please wait..." else if (createMode) "CREATE ACCOUNT" else "LOGIN") }
+                ) { Text(if (busy) tr("Please wait...") else if (createMode) tr("CREATE ACCOUNT") else tr("LOGIN")) }
             }
         }
-        Text("The account is stored only on this phone.", color = CyberColors.TextSecondary)
+        Text(tr("The account is stored only on this phone."), color = CyberColors.TextSecondary)
     }
 }

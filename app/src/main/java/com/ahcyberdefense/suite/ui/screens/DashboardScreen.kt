@@ -1,5 +1,7 @@
 package com.ahcyberdefense.suite.ui.screens
 
+import com.ahcyberdefense.suite.ui.i18n.tr
+import com.ahcyberdefense.suite.ui.i18n.Lang
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,7 +73,7 @@ fun DashboardScreen(
                         style = MaterialTheme.typography.headlineMedium
                     )
                     Text(
-                        text = "Local Defensive Security Suite",
+                        text = tr("Local Defensive Security Suite"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -95,12 +97,12 @@ fun DashboardScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "  Execution Engine",
+                                text = tr("  Execution Engine"),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
                         Text(
-                            text = "Interval: ${settings.intervalSeconds}s",
+                            text = "${if (Lang.bangla) "বিরতি" else "Interval"}: ${settings.intervalSeconds}s",
                             style = MaterialTheme.typography.labelMedium,
                             color = CyberColors.CyberBlue
                         )
@@ -109,7 +111,7 @@ fun DashboardScreen(
                     OutlinedTextField(
                         value = uiState.websiteInput,
                         onValueChange = viewModel::updateWebsiteInput,
-                        label = { Text("Authorized Target URL") },
+                        label = { Text(tr("Authorized Target URL")) },
                         placeholder = { Text("https://example.com") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -119,14 +121,14 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MetricMini("Cycles", engineState.cycleCount.toString())
+                        MetricMini(tr("Cycles"), engineState.cycleCount.toString())
                         MetricMini(
-                            "Next Tick",
+                            tr("Next Tick"),
                             if (engineState.isActive) {
                                 String.format(Locale.US, "%.1fs", engineState.remainingMsToNextTick / 1000.0)
                             } else "—"
                         )
-                        MetricMini("Last Duration", "${engineState.lastCycleDurationMs}ms")
+                        MetricMini(tr("Last Duration"), "${engineState.lastCycleDurationMs}ms")
                     }
 
                     EngineControlButtons(
@@ -160,15 +162,15 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                StatCard("Scans", history.size.toString(), Modifier.weight(1f))
-                StatCard("Findings", totalFindings.toString(), Modifier.weight(1f))
-                StatCard("High/Crit", highOrCritical.toString(), Modifier.weight(1f))
+                StatCard(tr("Scans"), history.size.toString(), Modifier.weight(1f))
+                StatCard(tr("Findings"), totalFindings.toString(), Modifier.weight(1f))
+                StatCard(tr("High/Crit"), highOrCritical.toString(), Modifier.weight(1f))
             }
         }
 
         item {
             Text(
-                text = "Security Modules",
+                text = tr("Security Modules"),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 4.dp)
             )
@@ -180,14 +182,14 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModuleTile(
-                    title = "Website Security",
-                    subtitle = "TLS & headers",
+                    title = tr("Website Security"),
+                    subtitle = tr("TLS & headers"),
                     icon = Icons.Default.Language,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("website") }
                 ModuleTile(
-                    title = "APK Analyzer",
-                    subtitle = "Manifest & perms",
+                    title = tr("APK Analyzer"),
+                    subtitle = tr("Manifest & perms"),
                     icon = Icons.Default.Android,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("apk") }
@@ -200,14 +202,14 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModuleTile(
-                    title = "Source Analyzer",
-                    subtitle = "Secrets & patterns",
+                    title = tr("Source Analyzer"),
+                    subtitle = tr("Secrets & patterns"),
                     icon = Icons.Default.Code,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("source") }
                 ModuleTile(
-                    title = "Scan History",
-                    subtitle = "${history.size} reports",
+                    title = tr("Scan History"),
+                    subtitle = "${history.size} ${if (Lang.bangla) "টি রিপোর্ট" else "reports"}",
                     icon = Icons.Default.History,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("history") }
@@ -220,14 +222,14 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModuleTile(
-                    title = "AI Analyst",
-                    subtitle = "Report summary",
+                    title = tr("AI Analyst"),
+                    subtitle = tr("Report summary"),
                     icon = Icons.Default.Psychology,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("ai") }
                 ModuleTile(
-                    title = "Settings & Tools",
-                    subtitle = "Intervals & APIs",
+                    title = tr("Settings & Tools"),
+                    subtitle = tr("Intervals & APIs"),
                     icon = Icons.Default.Settings,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("settings") }
