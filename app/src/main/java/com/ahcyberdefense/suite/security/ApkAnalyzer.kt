@@ -101,7 +101,7 @@ class ApkAnalyzer(private val context: Context) {
                 findings += SecurityFinding(
                     title = "Application Is Debuggable",
                     severity = Severity.HIGH,
-                    description = "android:debuggable="true" allows runtime debugger attachment.",
+                    description = "android:debuggable=\"true\" allows runtime debugger attachment.",
                     evidence = "FLAG_DEBUGGABLE set in AndroidManifest.xml",
                     remediation = "Disable debuggable builds for production releases.",
                     category = "Manifest Configuration"
@@ -114,7 +114,7 @@ class ApkAnalyzer(private val context: Context) {
                     severity = Severity.MEDIUM,
                     description = "Application data may be eligible for ADB or cloud backup.",
                     evidence = "FLAG_ALLOW_BACKUP set in AndroidManifest.xml",
-                    remediation = "Set android:allowBackup="false" or define strict backup_rules.xml.",
+                    remediation = "Set android:allowBackup=\"false\" or define strict backup_rules.xml.",
                     category = "Manifest Configuration"
                 )
             }
@@ -123,7 +123,7 @@ class ApkAnalyzer(private val context: Context) {
                 findings += SecurityFinding(
                     title = "Cleartext HTTP Traffic Permitted",
                     severity = Severity.HIGH,
-                    description = "android:usesCleartextTraffic="true" permits unencrypted HTTP traffic.",
+                    description = "android:usesCleartextTraffic=\"true\" permits unencrypted HTTP traffic.",
                     evidence = "FLAG_USES_CLEARTEXT_TRAFFIC set",
                     remediation = "Disable cleartext traffic and enforce HTTPS via Network Security Config.",
                     category = "Network Security"
@@ -165,7 +165,7 @@ class ApkAnalyzer(private val context: Context) {
                     severity = Severity.LOW,
                     description = "Components marked exported=true can be invoked by external apps.",
                     evidence = "Activities=$exportedActivities, Services=$exportedServices, Receivers=$exportedReceivers",
-                    remediation = "Set android:exported="false" on internal components or protect with permissions.",
+                    remediation = "Set android:exported=\"false\" on internal components or protect with permissions.",
                     category = "Attack Surface"
                 )
             }

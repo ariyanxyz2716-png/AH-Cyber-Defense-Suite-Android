@@ -75,7 +75,7 @@ class SourceCodeAnalyzer {
             category = "Network Security",
             regex = Regex("""usesCleartextTraffic\s*=\s*["']true["']"""),
             description = "Allows unencrypted HTTP requests which expose data in transit.",
-            remediation = "Set android:usesCleartextTraffic="false" and enforce HTTPS."
+            remediation = "Set android:usesCleartextTraffic=\"false\" and enforce HTTPS."
         ),
         Rule(
             id = "WV-001",
