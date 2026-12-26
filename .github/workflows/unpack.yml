@@ -18,7 +18,7 @@ jobs:
           cp -a AHCyberDefenseSuite/. .
           rm -rf AHCyberDefenseSuite
           rm -f AH-Cyber-Defense-Suite-Android.zip .gitkeep
-          rm -f .github/workflows/unpack.yml
+          rm -f .github/workflows/android-build.yml
           ls -la
       - name: Commit extracted files
         run: |
@@ -32,4 +32,3 @@ jobs:
           fi
           git commit -m "Upload AH Cyber Defense Suite source"
           git push
-# retrigger unpack run
