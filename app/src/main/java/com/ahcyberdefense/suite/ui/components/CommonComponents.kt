@@ -1,5 +1,7 @@
 package com.ahcyberdefense.suite.ui.components
 
+import com.ahcyberdefense.suite.ui.i18n.tr
+import com.ahcyberdefense.suite.ui.i18n.Lang
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -92,7 +94,7 @@ fun StatusPill(status: ExecutionStatus) {
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = status.label.uppercase(),
+                text = tr(status.label).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = dotColor
             )
@@ -167,7 +169,7 @@ fun EngineControlButtons(
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("START SCAN", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+            Text(tr("START SCAN"), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
         }
 
         if (state.isPaused) {
@@ -183,7 +185,7 @@ fun EngineControlButtons(
             ) {
                 Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("RESUME", maxLines = 1)
+                Text(tr("RESUME"), maxLines = 1)
             }
         } else {
             OutlinedButton(
@@ -194,7 +196,7 @@ fun EngineControlButtons(
             ) {
                 Icon(Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("PAUSE", maxLines = 1)
+                Text(tr("PAUSE"), maxLines = 1)
             }
         }
 
@@ -207,7 +209,7 @@ fun EngineControlButtons(
         ) {
             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("STOP", maxLines = 1)
+            Text(tr("STOP"), maxLines = 1)
         }
     }
 }
@@ -250,7 +252,7 @@ fun FindingItemCard(finding: SecurityFinding) {
             }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Remediation: ${finding.remediation}",
+                text = "${if (Lang.bangla) "সমাধান" else "Remediation"}: ${finding.remediation}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = CyberColors.SecurityGreen
             )
