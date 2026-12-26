@@ -17,9 +17,8 @@ jobs:
             exit 0
           fi
           unzip -q AH-Cyber-Defense-Suite-Android.zip
-          shopt -s dotglob
-          mv AHCyberDefenseSuite/* .
-          rmdir AHCyberDefenseSuite
+          cp -a AHCyberDefenseSuite/. .
+          rm -rf AHCyberDefenseSuite
           rm -f AH-Cyber-Defense-Suite-Android.zip .gitkeep
           rm -f .github/workflows/unpack.yml
           ls -la
