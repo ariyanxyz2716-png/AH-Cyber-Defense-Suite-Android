@@ -32,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import com.ahcyberdefense.suite.ui.screens.AboutScreen
 import com.ahcyberdefense.suite.ui.screens.AiAnalystScreen
 import com.ahcyberdefense.suite.ui.screens.ApkAnalyzerScreen
+import com.ahcyberdefense.suite.ui.screens.AuthorizeScreen
 import com.ahcyberdefense.suite.ui.screens.DashboardScreen
 import com.ahcyberdefense.suite.ui.screens.ScanHistoryScreen
 import com.ahcyberdefense.suite.ui.screens.SettingsScreen
@@ -119,6 +120,16 @@ fun AHCyberDefenseNavHost(viewModel: SuiteViewModel) {
             composable("ai") { AiAnalystScreen(viewModel) }
             composable("settings") { SettingsScreen(viewModel) }
             composable("about") { AboutScreen() }
+            composable("modules") {
+                ModuleHubScreen(viewModel = viewModel) { route ->
+                    navController.navigate(route) { launchSingleTop = true }
+                }
+            }
+            composable("authorize") {
+                AuthorizeScreen(viewModel = viewModel) {
+                    navController.popBackStack()
+                }
+            }
         }
     }
 }
