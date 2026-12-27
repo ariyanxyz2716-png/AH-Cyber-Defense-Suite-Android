@@ -76,8 +76,6 @@ enum class ExternalToolStatus(val label: String) {
 }
 
 enum class IntervalPreset(val seconds: Int, val label: String) {
-    SEC_5(5, "5s"),
-    SEC_10(10, "10s"),
     SEC_15(15, "15s"),
     SEC_30(30, "30s"),
     SEC_60(60, "60s")
@@ -133,7 +131,9 @@ data class AppSettings(
     val safeAuthorizedModeOnly: Boolean = true
 ) {
     companion object {
-        const val MIN_INTERVAL_SECONDS = 2
+        // Minimum monitoring interval: 15s. Shorter intervals would hammer
+        // the target with repeated requests, so the engine refuses them.
+        const val MIN_INTERVAL_SECONDS = 15
         const val MAX_INTERVAL_SECONDS = 3600
 
         fun isValidInterval(seconds: Int): Boolean =
