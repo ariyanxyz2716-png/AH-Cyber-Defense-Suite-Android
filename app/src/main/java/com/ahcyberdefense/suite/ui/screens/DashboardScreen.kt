@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Psychology
@@ -25,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -146,12 +148,24 @@ fun DashboardScreen(
                             color = CyberColors.TextSecondary
                         )
                     }
+                    uiState.actionMessage?.let {
+                        Text(
+                            text = tr(it),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = CyberColors.TextSecondary
+                        )
+                    }
                     uiState.actionError?.let {
                         Text(
-                            text = it,
+                            text = tr(it),
                             style = MaterialTheme.typography.labelMedium,
                             color = CyberColors.SeverityCritical
                         )
+                    }
+                    if (uiState.needsAuthorization) {
+                        TextButton(onClick = { onNavigate("authorize") }) {
+                            Text(tr("Authorize Target"))
+                        }
                     }
                 }
             }
@@ -233,6 +247,26 @@ fun DashboardScreen(
                     icon = Icons.Default.Settings,
                     modifier = Modifier.weight(1f)
                 ) { onNavigate("settings") }
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ModuleTile(
+                    title = tr("All Modules"),
+                    subtitle = tr("14 modules — one shared core"),
+                    icon = Icons.Default.Dashboard,
+                    modifier = Modifier.weight(1f)
+                ) { onNavigate("modules") }
+                ModuleTile(
+                    title = tr("Authorize Target"),
+                    subtitle = tr("Target Scope"),
+                    icon = Icons.Default.Shield,
+                    modifier = Modifier.weight(1f)
+                ) { onNavigate("authorize") }
             }
         }
 
