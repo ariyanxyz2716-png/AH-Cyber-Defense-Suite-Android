@@ -32,12 +32,12 @@ class ScanExecutionEngineTest {
             onTick = { cycle, _ -> ticks.add(cycle) }
         )
 
-        val result = engine.start("https://example.com", intervalSeconds = 5)
+        val result = engine.start("https://example.com", intervalSeconds = 15)
         assertTrue(result.isSuccess)
         runCurrent()
         assertEquals(listOf(1L), ticks)
 
-        advanceTimeBy(4_999L)
+        advanceTimeBy(14_999L)
         runCurrent()
         assertEquals(listOf(1L), ticks)
 
@@ -58,8 +58,8 @@ class ScanExecutionEngineTest {
             onTick = { _, _ -> }
         )
 
-        assertTrue(engine.start("https://example.com", 10).isSuccess)
-        assertTrue(engine.start("https://example.com", 10).isFailure)
+        assertTrue(engine.start("https://example.com", 15).isSuccess)
+        assertTrue(engine.start("https://example.com", 15).isFailure)
         engine.stop()
     }
 
@@ -73,7 +73,7 @@ class ScanExecutionEngineTest {
             onTick = { _, _ -> tickCount++ }
         )
 
-        engine.start("https://example.com", 5)
+        engine.start("https://example.com", 15)
         runCurrent()
         assertEquals(1, tickCount)
 
@@ -87,7 +87,7 @@ class ScanExecutionEngineTest {
         assertTrue(engine.resume().isSuccess)
         assertEquals(ExecutionStatus.RUNNING, engine.state.value.status)
 
-        advanceTimeBy(5_000L)
+        advanceTimeBy(15_000L)
         runCurrent()
         assertEquals(2, tickCount)
 
@@ -104,6 +104,8 @@ class ScanExecutionEngineTest {
         )
 
         assertTrue(engine.start("https://example.com", 0).isFailure)
+        assertTrue(engine.start("https://example.com", 5).isFailure)
+        assertTrue(engine.start("https://example.com", 10).isFailure)
         assertTrue(engine.start("https://example.com", 9_999).isFailure)
         assertEquals(ExecutionStatus.IDLE, engine.state.value.status)
     }
@@ -121,13 +123,13 @@ class ScanExecutionEngineTest {
             }
         )
 
-        engine.start("https://example.com", 5)
+        engine.start("https://example.com", 15)
         runCurrent()
         assertEquals(1, calls)
         assertNotNull(engine.state.value.lastErrorMessage)
         assertEquals(ExecutionStatus.RUNNING, engine.state.value.status)
 
-        advanceTimeBy(5_000L)
+        advanceTimeBy(15_000L)
         runCurrent()
         assertEquals(2, calls)
         assertEquals(ExecutionStatus.RUNNING, engine.state.value.status)
