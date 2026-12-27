@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +52,7 @@ private val bottomDestinations = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AHCyberDefenseNavHost(viewModel: SuiteViewModel, onLogout: () -> Unit) {
+fun AHCyberDefenseNavHost(viewModel: SuiteViewModel) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route ?: "dashboard"
@@ -69,9 +68,6 @@ fun AHCyberDefenseNavHost(viewModel: SuiteViewModel, onLogout: () -> Unit) {
                 ),
                 actions = {
                     LanguageButton()
-                    IconButton(onClick = onLogout) {
-                        Icon(Icons.Default.Lock, contentDescription = tr("Logout"), tint = CyberColors.SecurityGreen)
-                    }
                     IconButton(onClick = { navController.navigate("ai") { launchSingleTop = true } }) {
                         Icon(Icons.Default.Psychology, contentDescription = tr("AI Analyst"), tint = CyberColors.CyberBlue)
                     }
