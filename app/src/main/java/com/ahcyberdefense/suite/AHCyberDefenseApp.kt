@@ -15,7 +15,6 @@ import com.ahcyberdefense.suite.domain.repository.SettingsRepository
 import com.ahcyberdefense.suite.security.ApkAnalyzer
 import com.ahcyberdefense.suite.security.SourceCodeAnalyzer
 import com.ahcyberdefense.suite.security.WebsiteSecurityScanner
-import com.ahcyberdefense.suite.security.auth.AuthStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,12 +46,9 @@ class AHCyberDefenseApp : Application() {
         private set
     lateinit var executionEngine: ScanExecutionEngine
         private set
-    lateinit var authStore: AuthStore
-        private set
 
     override fun onCreate() {
         super.onCreate()
-        authStore = AuthStore(this)
         database = AHCyberDatabase.getInstance(this)
         settingsDataStore = SettingsDataStore(this)
         scanRepository = ScanRepositoryImpl(database.scanDao())
