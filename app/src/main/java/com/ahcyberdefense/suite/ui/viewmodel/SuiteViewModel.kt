@@ -12,6 +12,9 @@ import com.ahcyberdefense.suite.domain.model.ExecutionEngineState
 import com.ahcyberdefense.suite.domain.model.ExternalToolDescriptor
 import com.ahcyberdefense.suite.domain.model.ExternalToolType
 import com.ahcyberdefense.suite.domain.model.ScanReport
+import com.ahcyberdefense.suite.domain.report.ReportBuilder
+import com.ahcyberdefense.suite.security.AuthorizationAudit
+import com.ahcyberdefense.suite.security.TargetScopeManager
 import com.ahcyberdefense.suite.service.CyberDefenseForegroundService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,24 +37,15 @@ data class SuiteUiState(
     val selectedAiReport: ScanReport? = null,
     val latestAiAnalysis: AiAnalysisResult? = null,
     val actionMessage: String? = null,
-    val actionError: String? = null
+    val actionError: String? = null,
+    val needsAuthorization: Boolean = false,
+    val pendingTarget: String = ""
 )
 
-class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
+/** Increment 0: SuiteViewModel now extends the shared ModuleViewModel base. */
+class SuiteViewModel(app: AHCyberDefenseApp) : ModuleViewModel(app) {
 
     val engineState: StateFlow<ExecutionEngineState> = app.executionEngine.state
-
-    val settings: StateFlow<AppSettings> = app.settingsRepository.settingsFlow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = AppSettings()
-    )
-
-    val scanHistory: StateFlow<List<ScanReport>> = app.scanRepository.observeScanHistory().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList()
-    )
 
     val externalTools: StateFlow<List<ExternalToolDescriptor>> = app.externalToolRepository.observeTools().stateIn(
         scope = viewModelScope,
@@ -79,6 +73,23 @@ class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
         _uiState.update { it.copy(actionMessage = null, actionError = null) }
     }
 
+    /** Scope gate (Increment 0): a target must be authorized before any scan. */
+    private suspend fun checkScope(rawTarget: String): TargetScopeManager.ScopeDecision {
+        val currentSettings = app.settingsRepository.getCurrentSettings()
+        return TargetScopeManager.canEnterWorkflow(
+            rawUrl = rawTarget,
+            authorizedUrls = app.targetRepository.authorizedUrls(),
+            safePracticeMode = currentSettings.safeAuthorizedModeOnly
+        )
+    }
+
+    private fun scopeDeniedMessage(decision: TargetScopeManager.ScopeDecision.Denied): String =
+        when (decision.reason) {
+            "invalid URL" -> "Invalid URL."
+            "target not authorized" -> "Target not authorized. Authorize it first."
+            else -> "Target not authorized. Authorize it first."
+        }
+
     fun startMonitoring(context: Context) {
         val currentTarget = _uiState.value.websiteInput.trim()
         if (currentTarget.isBlank()) {
@@ -86,14 +97,31 @@ class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
             return
         }
         viewModelScope.launch {
+            val decision = checkScope(currentTarget)
+            if (decision is TargetScopeManager.ScopeDecision.Denied) {
+                audit.recordDecision(decision, currentTarget)
+                _uiState.update {
+                    it.copy(
+                        actionError = scopeDeniedMessage(decision),
+                        needsAuthorization = true,
+                        pendingTarget = currentTarget
+                    )
+                }
+                return@launch
+            }
+            val normalized = (decision as TargetScopeManager.ScopeDecision.Allowed).normalizedUrl
             val currentSettings = app.settingsRepository.getCurrentSettings()
-            app.settingsRepository.updateLastTargetUrl(currentTarget)
-            val result = app.executionEngine.start(currentTarget, currentSettings.intervalSeconds)
+            app.settingsRepository.updateLastTargetUrl(normalized)
+            if (!currentSettings.safeAuthorizedModeOnly) {
+                audit.record(AuthorizationAudit.ACTION_MONITORING_STARTED_UNAUTHORIZED, normalized)
+            }
+            audit.record(AuthorizationAudit.ACTION_MONITORING_STARTED, normalized)
+            val result = app.executionEngine.start(normalized, currentSettings.intervalSeconds)
             result.onSuccess {
                 if (currentSettings.foregroundNotificationEnabled) {
                     runCatching { CyberDefenseForegroundService.start(context) }
                 }
-                _uiState.update { it.copy(actionMessage = "Engine started (${currentSettings.intervalSeconds}s interval).", actionError = null) }
+                _uiState.update { it.copy(actionMessage = "Engine started (${currentSettings.intervalSeconds}s interval).", actionError = null, needsAuthorization = false) }
             }.onFailure { err ->
                 _uiState.update { it.copy(actionError = err.message ?: "Failed to start engine.") }
             }
@@ -118,9 +146,38 @@ class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
 
     fun stopMonitoring(context: Context) {
         viewModelScope.launch {
+            val target = app.executionEngine.state.value.activeTarget
             app.executionEngine.stop("Stopped by user")
             runCatching { CyberDefenseForegroundService.stop(context) }
+            if (target.isNotBlank()) {
+                audit.record(AuthorizationAudit.ACTION_MONITORING_STOPPED, target)
+            }
             _uiState.update { it.copy(actionMessage = "Engine stopped.", actionError = null) }
+        }
+    }
+
+    /** Authorize flow backing the Authorize screen. Reports success via callback. */
+    fun authorizeTargetUi(name: String, rawUrl: String, confirmed: Boolean, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = authorizeTarget(name, rawUrl, confirmed)
+            if (ok) {
+                _uiState.update { it.copy(actionMessage = "Target authorized.", actionError = null, needsAuthorization = false) }
+            }
+            onResult(ok)
+        }
+    }
+
+    /** Build a platform report from the latest scan (Increment 0, Reporting Center foundation). */
+    fun buildReportFromLatestScan() {
+        viewModelScope.launch {
+            val latest = scanHistory.value.firstOrNull()
+            if (latest == null) {
+                _uiState.update { it.copy(actionError = "No scans yet.") }
+                return@launch
+            }
+            val report = ReportBuilder.buildFromScan(latest)
+            app.reportRepository.saveReport(report)
+            _uiState.update { it.copy(actionMessage = "Report saved.", actionError = null) }
         }
     }
 
@@ -128,9 +185,23 @@ class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
         val url = _uiState.value.websiteInput.trim()
         if (_uiState.value.websiteScanning) return
         viewModelScope.launch {
-            _uiState.update { it.copy(websiteScanning = true, actionError = null) }
-            app.settingsRepository.updateLastTargetUrl(url)
-            val report = app.websiteScanner.scan(url)
+            val decision = checkScope(url)
+            if (decision is TargetScopeManager.ScopeDecision.Denied) {
+                audit.recordDecision(decision, url)
+                _uiState.update {
+                    it.copy(
+                        actionError = scopeDeniedMessage(decision),
+                        needsAuthorization = true,
+                        pendingTarget = url
+                    )
+                }
+                return@launch
+            }
+            val normalized = (decision as TargetScopeManager.ScopeDecision.Allowed).normalizedUrl
+            _uiState.update { it.copy(websiteScanning = true, actionError = null, needsAuthorization = false) }
+            app.settingsRepository.updateLastTargetUrl(normalized)
+            audit.record(AuthorizationAudit.ACTION_SCAN_STARTED, normalized)
+            val report = app.websiteScanner.scan(normalized)
             val id = app.scanRepository.saveScanReport(report)
             val saved = report.copy(id = id)
             _uiState.update {
@@ -240,7 +311,12 @@ class SuiteViewModel(private val app: AHCyberDefenseApp) : ViewModel() {
         viewModelScope.launch {
             app.settingsRepository.updateInterval(seconds, isCustom)
             app.executionEngine.updateInterval(seconds)
-            _uiState.update { it.copy(actionMessage = "Interval updated to ${seconds}s.", actionError = null) }
+                .onSuccess {
+                    _uiState.update { it.copy(actionMessage = "Interval updated to ${seconds}s.", actionError = null) }
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(actionError = err.message ?: "Interval update failed.") }
+                }
         }
     }
 
